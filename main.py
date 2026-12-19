@@ -31,7 +31,13 @@ def validate_entry(text: str) -> None:
     if any(ord(char) < 32 or ord(char) == 127 for char in text):
         raise ValueError("entry must not contain control characters")
     if not text.endswith("."):
-        raise ValueError("entry must end with a period")
+        raise ValueError(
+            f"entry must end with a period, got {text[-1]!r} as last character"
+        )
+    if "  " in text or "\t" in text or "\u00a0" in text:
+        raise ValueError("entry must use single ASCII spaces between words")
+    if ".." in text:
+        raise ValueError("entry must not contain consecutive periods")
     text.encode("utf-8")  # raises UnicodeEncodeError if not encodable
 
 
